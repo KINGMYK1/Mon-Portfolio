@@ -1,0 +1,3 @@
+## 2024-11-20 - Memoizing Context Values in React Portfolio
+**Learning:** This React application heavily relies on globally provided contexts (`ThemeContext`, `LanguageContext`) wrapped around `<AppRoutes />`. Previously, context values and related hooks (`useTranslation`) were unmemoized, leading to potential widespread unnecessary re-renders of the entire routing tree whenever any parent state changed.
+**Action:** Always verify that context values passed to providers are memoized (using `useMemo` and `useCallback`) if they wrap large portions of the component tree, to prevent cascading re-renders.
