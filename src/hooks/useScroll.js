@@ -1,25 +1,41 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export const useScrollDirection = () => {
   const [isScrollingDown, setIsScrollingDown] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
+    let ticking = false;
+    let animationFrameId = null;
+
     const updateScrollDirection = () => {
       const currentScrollY = window.scrollY;
       
-      if (currentScrollY > lastScrollY + 10) {
+      if (currentScrollY > lastScrollY.current + 10) {
         setIsScrollingDown(true);
-      } else if (currentScrollY < lastScrollY - 10) {
+      } else if (currentScrollY < lastScrollY.current - 10) {
         setIsScrollingDown(false);
       }
       
-      setLastScrollY(currentScrollY);
+      lastScrollY.current = currentScrollY;
+      ticking = false;
     };
 
-    window.addEventListener('scroll', updateScrollDirection, { passive: true });
-    return () => window.removeEventListener('scroll', updateScrollDirection);
-  }, [lastScrollY]);
+    const onScroll = () => {
+      if (!ticking) {
+        animationFrameId = window.requestAnimationFrame(updateScrollDirection);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (animationFrameId !== null) {
+        window.cancelAnimationFrame(animationFrameId);
+      }
+    };
+  }, []);
 
   return isScrollingDown;
 };
