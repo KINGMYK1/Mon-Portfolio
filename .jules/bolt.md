@@ -1,0 +1,3 @@
+## 2024-04-16 - Throttling Scroll Events in React
+**Learning:** Raw scroll event listeners in `useEffect` can trigger excessive state updates, leading to a large number of re-renders, especially when they dispatch state changes (like `setIsScrollingDown` and `setLastScrollY` in `useScroll`). Furthermore, tracking non-rendered state like scroll position using `useState` forces unneeded render cycles.
+**Action:** Always wrap scroll (or resize/mousemove) event handlers with `requestAnimationFrame` (or debounce/throttle utilities) when binding them in React, and use `useRef` to track rapidly changing values that do not need to trigger a render themselves to optimize performance and keep UI rendering smooth. Ensure to call `cancelAnimationFrame` in the cleanup function.
