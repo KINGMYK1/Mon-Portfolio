@@ -1,8 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { XMarkIcon, PaperAirplaneIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { generateResponse, resetConversation, sendConversationToMohamed } from '../../../services/geminiService';
 import './AIAssistant.css';
+
+// Optimized memoized component to prevent re-renders of the chat history on every keystroke
+const MessageItem = React.memo(({ msg }) => (
+  <div
+    className={`ai-message ${msg.isUser ? 'ai-user-message' : 'ai-bot-message'} ${msg.isError ? 'ai-error-message' : ''}`}
+  >
+    {msg.text}
+  </div>
+));
+MessageItem.displayName = 'MessageItem';
+
+MessageItem.propTypes = {
+  msg: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    text: PropTypes.string.isRequired,
+    isUser: PropTypes.bool.isRequired,
+    isError: PropTypes.bool
+  }).isRequired
+};
 
 const AIAssistant = ({ isOpen, onClose }) => {
   // Utiliser le localStorage pour conserver les messages entre les sessions
@@ -147,20 +167,15 @@ const AIAssistant = ({ isOpen, onClose }) => {
           
           <div className="ai-assistant-messages">
             {messages.map(msg => (
-              <div 
-                key={msg.id} 
-                className={`ai-message ${msg.isUser ? 'ai-user-message' : 'ai-bot-message'} ${msg.isError ? 'ai-error-message' : ''}`}
-              >
-                {msg.text}
-              </div>
+              <MessageItem key={msg.id} msg={msg} />
             ))} 
             {isLoading && (
               <div className="ai-bot-message ai-loading-message">
-              <div className="ai-typing-indicator">
-              <span></span>
-              <span></span>
-              <span></span>
-              </div>
+                <div className="ai-typing-indicator">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -168,7 +183,7 @@ const AIAssistant = ({ isOpen, onClose }) => {
           
           {error && (
             <div className="ai-error-banner">
-              Une erreur s'est produite avec l'API. L'assistant utilise ses connaissances intégrées.
+              Une erreur s&apos;est produite avec l&apos;API. L&apos;assistant utilise ses connaissances intégrées.
             </div>
           )}
           
@@ -193,6 +208,11 @@ const AIAssistant = ({ isOpen, onClose }) => {
       )}
     </AnimatePresence>
   );
+};
+
+AIAssistant.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
 };
 
 export default AIAssistant;
