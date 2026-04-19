@@ -1,0 +1,3 @@
+## 2024-06-25 - React Hook Function References and High-Frequency Operations
+**Learning:** Custom hooks that return functions (like translation hooks) will recreate that function on *every render* unless memoized. In a component-heavy app using an i18n solution everywhere, this causes massive re-renders. Furthermore, simple operations like `string.split('.')` inside those high-frequency functions can become a CPU bottleneck when called thousands of times per render cycle across the app.
+**Action:** Always wrap returned functions from custom hooks in `useCallback` (especially if passed to child components or effects). For string manipulation in high-frequency functions, use a simple `Map` cache outside the component to store computed results.
