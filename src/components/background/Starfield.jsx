@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import  useTheme  from '../../hooks/useTheme';
 
 const Starfield = () => {
@@ -85,11 +85,14 @@ const Starfield = () => {
       velocity.x += (velocity.tx - velocity.x) * 0.8;
       velocity.y += (velocity.ty - velocity.y) * 0.8;
 
+      const halfWidth = width / 2;
+      const halfHeight = height / 2;
+
       stars.forEach(star => {
         star.x += velocity.x * star.z;
         star.y += velocity.y * star.z;
-        star.x += (star.x - width / 2) * velocity.z * star.z;
-        star.y += (star.y - height / 2) * velocity.z * star.z;
+        star.x += (star.x - halfWidth) * velocity.z * star.z;
+        star.y += (star.y - halfHeight) * velocity.z * star.z;
         star.z += velocity.z;
 
         if (
@@ -105,18 +108,21 @@ const Starfield = () => {
 
     function render() {
       context.clearRect(0, 0, width, height);
+
+      context.lineCap = 'round';
+      context.strokeStyle = STAR_COLOR;
+
+      let tailX = velocity.x * 2,
+          tailY = velocity.y * 2;
+      if (Math.abs(tailX) < 0.1) tailX = 0.5;
+      if (Math.abs(tailY) < 0.1) tailY = 0.5;
+
       stars.forEach(star => {
-        context.beginPath();
-        context.lineCap = 'round';
         context.lineWidth = STAR_SIZE * star.z * scale;
         context.globalAlpha = 0.5 + 0.5 * Math.random();
-        context.strokeStyle = STAR_COLOR;
+
         context.beginPath();
         context.moveTo(star.x, star.y);
-        let tailX = velocity.x * 2,
-            tailY = velocity.y * 2;
-        if (Math.abs(tailX) < 0.1) tailX = 0.5;
-        if (Math.abs(tailY) < 0.1) tailY = 0.5;
         context.lineTo(star.x + tailX, star.y + tailY);
         context.stroke();
       });
