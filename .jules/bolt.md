@@ -1,0 +1,3 @@
+## 2024-05-20 - [Optimizing Canvas Render Loops]
+**Learning:** `requestAnimationFrame` loops in React are particularly vulnerable to redundant operations. The `Starfield` background had O(n) duplicative state updates (`lineCap`, `strokeStyle`, `beginPath`) per star, compounding rapidly at 60fps across hundreds of stars. Furthermore, constants across a single frame (like `halfWidth`, `tailX`) were recalculated per star.
+**Action:** When working with canvas loops, strictly lift invariant state changes (like colors or line caps) and common math out of the `forEach` rendering block. Ensure `beginPath()` is logically structured to minimize calls.
