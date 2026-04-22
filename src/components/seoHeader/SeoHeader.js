@@ -10,15 +10,14 @@ import {
 } from "../../portfolio.js";
 
 function SeoHeader() {
-  let sameAs = [];
-  socialMediaLinks
-    .filter(
-      (media) =>
-        !(media.link.startsWith("tel") || media.link.startsWith("mailto"))
-    )
-    .forEach((media) => {
-      sameAs.push(media.link);
-    });
+  // Optimization: Combined .filter() and .forEach() into a single .reduce() pass
+  // to improve efficiency and reduce redundant iterations.
+  let sameAs = socialMediaLinks.reduce((acc, media) => {
+    if (!(media.link.startsWith("tel") || media.link.startsWith("mailto"))) {
+      acc.push(media.link);
+    }
+    return acc;
+  }, []);
 
   let mail = socialMediaLinks
     .find((media) => media.link.startsWith("mailto"))
