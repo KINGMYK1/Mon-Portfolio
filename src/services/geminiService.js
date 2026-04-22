@@ -129,9 +129,15 @@ export const sendConversationToMohamed = async (reason = "Fin de conversation") 
   // Questions sans réponse
   let questionsHTML = '';
   if (learningDatabase.questions && Object.keys(learningDatabase.questions).length > 0) {
+    // Optimization: Combined .filter() and .map() into a single .reduce() pass
+    // to improve efficiency and reduce redundant iterations.
     const unansweredQuestions = Object.entries(learningDatabase.questions)
-      .filter(([_, answer]) => answer === null)
-      .map(([question, _]) => `• ${question}`)
+      .reduce((acc, [question, answer]) => {
+        if (answer === null) {
+          acc.push(`• ${question}`);
+        }
+        return acc;
+      }, [])
       .join('<br/>');
     
     if (unansweredQuestions) {
@@ -171,8 +177,8 @@ export const sendConversationToMohamed = async (reason = "Fin de conversation") 
         <ul style="color: #64748b; padding-left: 20px;">
           <li>Intentions détectées: ${userInfo.appointmentRequested ? 'Rendez-vous' : 'Information'}</li>
           <li>Email collecté: ${userInfo.emailCollected ? 'Oui' : 'Non'}</li>
-          <li>Questions posées: ${chatHistory.filter((_, i) => i % 2 === 0).length}</li>
-          <li>Questions sans réponse: ${Object.values(learningDatabase.questions).filter(v => v === null).length}</li>
+          <li>Questions posées: ${chatHistory.reduce((acc, _, i) => i % 2 === 0 ? acc + 1 : acc, 0)}</li>
+          <li>Questions sans réponse: ${Object.values(learningDatabase.questions).reduce((acc, v) => v === null ? acc + 1 : acc, 0)}</li>
           <li>Compétences connues: ${learningDatabase.skills.length}</li>
         </ul>
       </div>
