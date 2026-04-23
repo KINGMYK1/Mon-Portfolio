@@ -129,9 +129,14 @@ export const sendConversationToMohamed = async (reason = "Fin de conversation") 
   // Questions sans réponse
   let questionsHTML = '';
   if (learningDatabase.questions && Object.keys(learningDatabase.questions).length > 0) {
+    // ⚡ Bolt: Combines filter and map into a single reduce pass to eliminate redundant iterations and intermediate array allocations
     const unansweredQuestions = Object.entries(learningDatabase.questions)
-      .filter(([_, answer]) => answer === null)
-      .map(([question, _]) => `• ${question}`)
+      .reduce((acc, [question, answer]) => {
+        if (answer === null) {
+          acc.push(`• ${question}`);
+        }
+        return acc;
+      }, [])
       .join('<br/>');
     
     if (unansweredQuestions) {
