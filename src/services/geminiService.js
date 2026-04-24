@@ -130,8 +130,12 @@ export const sendConversationToMohamed = async (reason = "Fin de conversation") 
   let questionsHTML = '';
   if (learningDatabase.questions && Object.keys(learningDatabase.questions).length > 0) {
     const unansweredQuestions = Object.entries(learningDatabase.questions)
-      .filter(([_, answer]) => answer === null)
-      .map(([question, _]) => `• ${question}`)
+      .reduce((acc, [question, answer]) => {
+        if (answer === null) {
+          acc.push(`• ${question}`);
+        }
+        return acc;
+      }, [])
       .join('<br/>');
     
     if (unansweredQuestions) {
