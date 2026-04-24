@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import useTranslation from "../../hooks/useTranslation";
 import { motion, useAnimation } from 'framer-motion';
 import './AboutMe.css';
@@ -21,12 +21,13 @@ const AboutMe = () => {
   }, [controls]);
   
   // Utilisation des traductions pour les données personnelles
-  const aboutData = {
+  const aboutData = useMemo(() => ({
     name: t("about.name", "Mohamed Yehiya Koïta"),
     title: t("about.jobTitle", "Full Stack Developer")
-  };
+  }), [t]);
 
-  const degreeData = [
+  // ⚡ Bolt: Memoize the degreeData array so it does not trigger unnecessary re-renders in children components
+  const degreeData = useMemo(() => [
     {
       logo_path: "osbt.png",
       alt_name: t("about.degrees.degree1.schoolShort", "Omnia School Logo"),
@@ -53,10 +54,10 @@ const AboutMe = () => {
       ],
       website_link: "https://osbt.ma",
     },
-  ];
+  ], [t]);
 
-  // Données d'expérience mises à jour avec les IDs pour la navigation vers les pages de détails
-  const experienceData = [
+  // ⚡ Bolt: Memoize the experienceData array so it does not trigger unnecessary re-renders in children components
+  const experienceData = useMemo(() => [
     {
       experienceId: "freelance", // ID pour la navigation vers ExperienceDetails
       title: t("about.experiences.exp1.title", "Développeur Full Stack"),
@@ -88,7 +89,7 @@ const AboutMe = () => {
       mediaType: "image",
       link: "/experience/gouvernancia", // Correction du format
     },
-  ];
+  ], [t]);
 
   // Variantes d'animation pour les sections
   const sectionVariants = {
