@@ -1,0 +1,3 @@
+## 2024-04-27 - [Optimize Array Operations]
+**Learning:** Combining chained array operations like `.filter().map()` into a single pass operation like `.reduce()` or a loop avoids unnecessary memory allocations and redundant iterations, improving frontend performance, particularly when processing larger data sets on limited client environments.
+**Action:** Default to single-pass `.reduce()` or loops for array transformations instead of multiple chained higher order methods where practical, while still ensuring readability.

@@ -129,9 +129,15 @@ export const sendConversationToMohamed = async (reason = "Fin de conversation") 
   // Questions sans réponse
   let questionsHTML = '';
   if (learningDatabase.questions && Object.keys(learningDatabase.questions).length > 0) {
+    // ⚡ Bolt: Single-pass iteration to minimize memory allocation overhead
+    // when formatting unanswered questions list.
     const unansweredQuestions = Object.entries(learningDatabase.questions)
-      .filter(([_, answer]) => answer === null)
-      .map(([question, _]) => `• ${question}`)
+      .reduce((acc, [question, answer]) => {
+        if (answer === null) {
+          acc.push(`• ${question}`);
+        }
+        return acc;
+      }, [])
       .join('<br/>');
     
     if (unansweredQuestions) {
