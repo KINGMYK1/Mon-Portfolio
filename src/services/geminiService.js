@@ -129,10 +129,14 @@ export const sendConversationToMohamed = async (reason = "Fin de conversation") 
   // Questions sans réponse
   let questionsHTML = '';
   if (learningDatabase.questions && Object.keys(learningDatabase.questions).length > 0) {
-    const unansweredQuestions = Object.entries(learningDatabase.questions)
-      .filter(([_, answer]) => answer === null)
-      .map(([question, _]) => `• ${question}`)
-      .join('<br/>');
+    // ⚡ Bolt Optimization: Combined .filter() and .map() into a single .reduce() pass to improve performance (O(2N) -> O(N))
+    const unansweredQuestionsArray = Object.entries(learningDatabase.questions).reduce((acc, [question, answer]) => {
+      if (answer === null) {
+        acc.push(`• ${question}`);
+      }
+      return acc;
+    }, []);
+    const unansweredQuestions = unansweredQuestionsArray.join('<br/>');
     
     if (unansweredQuestions) {
       questionsHTML = `
