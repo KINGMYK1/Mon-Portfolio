@@ -46,6 +46,7 @@ function generateDynamicSchedule(daysAhead = 14) {
 }
 
 // Agenda dynamique pour Mohamed, basé sur la date actuelle
+// eslint-disable-next-line no-unused-vars
 const MOHAMED_SCHEDULE = generateDynamicSchedule();
 
 // Chat pour maintenir le contexte
@@ -129,9 +130,16 @@ export const sendConversationToMohamed = async (reason = "Fin de conversation") 
   // Questions sans réponse
   let questionsHTML = '';
   if (learningDatabase.questions && Object.keys(learningDatabase.questions).length > 0) {
+    // ⚡ Bolt Optimization: Combined chained .filter().map() into a single .reduce()
+    // This eliminates redundant iterations over the questions array and prevents
+    // intermediate array allocations, improving performance and memory efficiency.
     const unansweredQuestions = Object.entries(learningDatabase.questions)
-      .filter(([_, answer]) => answer === null)
-      .map(([question, _]) => `• ${question}`)
+      .reduce((acc, [question, answer]) => {
+        if (answer === null) {
+          acc.push(`• ${question}`);
+        }
+        return acc;
+      }, [])
       .join('<br/>');
     
     if (unansweredQuestions) {
@@ -516,7 +524,7 @@ function analyzeUserIntent(prompt) {
   
   // Détecter un nom
   if (lowerPrompt.includes("je m'appelle") || lowerPrompt.includes("mon nom est") || lowerPrompt.includes("c'est ") && lowerPrompt.length < 20) {
-    const nameMatch = prompt.match(/je m'appelle (.+?)[\.,]|mon nom est (.+?)[\.,]|c'est (.+?)[\.,]/i);
+    const nameMatch = prompt.match(/je m'appelle (.+?)[.,]|mon nom est (.+?)[.,]|c'est (.+?)[.,]/i);
     if (nameMatch) {
       userInfo.name = nameMatch[1] || nameMatch[2] || nameMatch[3];
     }
@@ -588,7 +596,7 @@ function removeSalutations(text) {
 }
 
 // Post-traitement pour vérifier la cohérence de la réponse
-function postProcessResponse(response, prompt) {
+function postProcessResponse(response) {
   // Vérifier si la réponse promet d'envoyer un email sans avoir collecté l'adresse
   if (
     (response.toLowerCase().includes("envoyer un email") || 
