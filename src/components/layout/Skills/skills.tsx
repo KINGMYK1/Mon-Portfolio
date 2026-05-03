@@ -1,9 +1,8 @@
 import { motion } from "framer-motion";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { FaReact, FaGithub, FaHtml5, FaCss3Alt, FaJs, FaPhp, FaNodeJs, FaLaravel, FaJava } from "react-icons/fa";
 import { SiTailwindcss, SiMysql, SiMongodb, SiExpress, SiSpringboot } from "react-icons/si";
 import "./Skills.css";
-import { useLanguage } from '../../../contexts/LanguageContext';
 import useTranslation from '../../../hooks/useTranslation';
 // Définition des icônes avec leurs couleurs directement appliquées
 const iconComponents = {
@@ -45,7 +44,6 @@ const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
   const [iconsLoaded, setIconsLoaded] = useState(false);
-  const { toggleLanguage } = useLanguage();
   const t = useTranslation();
   useEffect(() => {
     // Force un re-rendu pour les icônes
@@ -64,7 +62,7 @@ const Skills = () => {
     };
   }, []);
 
-  const containerVariants = {
+  const containerVariants = useMemo(() => ({
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -72,9 +70,9 @@ const Skills = () => {
         staggerChildren: 0.1,
       },
     },
-  };
+  }), []);
 
-  const itemVariants = {
+  const itemVariants = useMemo(() => ({
     hidden: { opacity: 0, y: 20 },
     visible: {
       opacity: 1,
@@ -84,7 +82,7 @@ const Skills = () => {
         stiffness: 100,
       },
     },
-  };
+  }), []);
 
   return (
     <div className="skills-container">
@@ -111,29 +109,46 @@ const Skills = () => {
         {mainStack.map((tech, index) => {
           const isGlowing = index === glowingIndex;
           return (
-            <motion.div
-              key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
+            <SkillCard key={tech.name} tech={tech} isGlowing={isGlowing} variants={itemVariants} />
           );
         })}
       </motion.div>
     </div>
   );
 };
+
+interface SkillCardProps {
+  tech: {
+    name: string;
+    iconName: string;
+    color?: string;
+  };
+  isGlowing: boolean;
+  variants: any;
+}
+
+const SkillCard = React.memo(({ tech, isGlowing, variants }: SkillCardProps) => {
+  return (
+    <motion.div
+      variants={variants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {iconComponents[tech.iconName as keyof typeof iconComponents]}
+        </span>
+        <span className="skill-name">{tech.name}</span>
+      </div>
+    </motion.div>
+  );
+});
+
+SkillCard.displayName = 'SkillCard';
 
 export default Skills;
