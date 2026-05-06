@@ -1,0 +1,3 @@
+## 2024-05-06 - Preventing Interval-Driven Full List Re-renders
+**Learning:** Animated lists with interval-driven state updates (like a glowing effect iterating through items) can cause significant performance bottlenecks if the entire list component re-renders on every tick. This is a common anti-pattern in React when using `setInterval` alongside large arrays.
+**Action:** Extract list items into separate components wrapped in `React.memo` and pass only primitive props (like a boolean flag for the active state). Additionally, hoist static animation variant configurations (like Framer Motion's `variants`) outside the parent component to avoid recreating them on every render.
