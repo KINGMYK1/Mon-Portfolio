@@ -1,0 +1,3 @@
+## 2024-05-18 - [Optimized setInterval animations by memoizing list items]
+**Learning:** In list components with `setInterval`-driven visual updates (like `isGlowing` in `Skills.tsx`), keeping list items inline causes full array re-renders every tick. Since `framer-motion` variants use deep objects, these references regenerate per render, making `React.memo` fail if variants aren't hoisted.
+**Action:** Always extract list items into `React.memo` components, pass only primitive props (`isGlowing` bool), and hoist static configurations (like `itemVariants`) outside the parent component to guarantee stable references and prevent O(N) re-renders per interval tick.
