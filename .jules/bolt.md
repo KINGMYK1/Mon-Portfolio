@@ -1,0 +1,3 @@
+## 2024-05-24 - [Optimize high-frequency scroll listeners]
+**Learning:** In React, tracking high-frequency intermediate state values like current scroll position (`lastScrollY`) via `useState` causes unnecessary full component re-renders. Furthermore, including this state in a `useEffect` dependency array means the listener function is unmounted and remounted rapidly.
+**Action:** Always use `useRef` rather than `useState` for mutable variables that are frequently updated in event listeners (like scroll or mouse movement) but don't need to trigger immediate component re-renders themselves. Only use state to flag changes that directly affect the UI rendering.
