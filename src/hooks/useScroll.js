@@ -1,25 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export const useScrollDirection = () => {
   const [isScrollingDown, setIsScrollingDown] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  // ⚡ Bolt: Track intermediate scroll position with useRef instead of useState
+  // to prevent triggering full component re-renders on every scroll event tick.
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
     const updateScrollDirection = () => {
       const currentScrollY = window.scrollY;
       
-      if (currentScrollY > lastScrollY + 10) {
+      // ⚡ Bolt: Only update React state when the derived direction actually changes
+      if (currentScrollY > lastScrollY.current + 10) {
         setIsScrollingDown(true);
-      } else if (currentScrollY < lastScrollY - 10) {
+      } else if (currentScrollY < lastScrollY.current - 10) {
         setIsScrollingDown(false);
       }
       
-      setLastScrollY(currentScrollY);
+      // ⚡ Bolt: Update intermediate tracking value silently
+      lastScrollY.current = currentScrollY;
     };
 
     window.addEventListener('scroll', updateScrollDirection, { passive: true });
     return () => window.removeEventListener('scroll', updateScrollDirection);
-  }, [lastScrollY]);
+  }, []); // ⚡ Bolt: Empty dependency array ensures listener isn't re-attached on render
 
   return isScrollingDown;
 };
