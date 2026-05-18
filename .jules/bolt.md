@@ -1,0 +1,3 @@
+## 2024-03-24 - [TSX Type Safety in Refactors]
+**Learning:** When extracting components in `.tsx` files (e.g., extracting `SkillItem` in `skills.tsx`), omitting explicit prop interfaces triggers `implicit 'any'` TypeScript errors, breaking build pipelines. Also, modifying generic configuration files (like removing `eslint-disable` in `Header.jsx`) while executing targeted performance refactors is an out-of-scope action that introduces unintended regression risks.
+**Action:** Always ensure newly extracted components in TSX files have strongly typed interfaces. Strictly isolate code modifications to the direct lines affecting the targeted performance optimization to prevent introducing out-of-scope regressions.
