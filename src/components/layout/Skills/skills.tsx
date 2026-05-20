@@ -1,12 +1,13 @@
-import { motion } from "framer-motion";
+import { motion, Variants } from "framer-motion";
 import React, { useState, useEffect } from "react";
 import { FaReact, FaGithub, FaHtml5, FaCss3Alt, FaJs, FaPhp, FaNodeJs, FaLaravel, FaJava } from "react-icons/fa";
 import { SiTailwindcss, SiMysql, SiMongodb, SiExpress, SiSpringboot } from "react-icons/si";
 import "./Skills.css";
 import { useLanguage } from '../../../contexts/LanguageContext';
 import useTranslation from '../../../hooks/useTranslation';
+
 // Définition des icônes avec leurs couleurs directement appliquées
-const iconComponents = {
+const iconComponents: Record<string, React.ReactNode> = {
   React: <FaReact size={32} style={{ color: "#61DAFB" }} />,
   HTML: <FaHtml5 size={32} style={{ color: "#E34F26" }} />,
   CSS: <FaCss3Alt size={32} style={{ color: "#1572B6" }} />,
@@ -31,9 +32,8 @@ const mainStack = [
   { name: "JavaScript", iconName: "JavaScript", color: "text-yellow-400" },
   { name: "PHP", iconName: "PHP", color: "text-purple-500" },
   { name: "Node.js", iconName: "Node", color: "text-green-500" },
-  // { name: "Node.js", iconName: "Node", color: "text-green-500" },
-  { name: "Spring Boot", iconName: "SpringBoot", color: "text-green-600" }, // Ajouté Spring Boot
-  { name: "Java", iconName: "Java", color: "text-blue-700" }, // Ajouté Java
+  { name: "Spring Boot", iconName: "SpringBoot", color: "text-green-600" },
+  { name: "Java", iconName: "Java", color: "text-blue-700" },
   { name: "Tailwind", iconName: "Tailwind", color: "text-cyan-400" },
   { name: "MySQL", iconName: "MySQL", color: "text-blue-600" },
   { name: "MongoDB", iconName: "MongoDB", color: "text-green-600" },
@@ -41,12 +41,66 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+// ⚡ Bolt Optimization: Hoisted static animation variants outside the component to prevent recreation on every render
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+interface SkillItemProps {
+  tech: { name: string; iconName: string; color: string };
+  isGlowing: boolean;
+}
+
+// ⚡ Bolt Optimization: Extracted list item into a separate component and wrapped in React.memo
+// This prevents all 13 items from re-rendering every 2 seconds when only 1 item's glowing state changes
+const SkillItem = React.memo(({ tech, isGlowing }: SkillItemProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {iconComponents[tech.iconName]}
+        </span>
+        <span className="skill-name">{tech.name}</span>
+      </div>
+    </motion.div>
+  );
+});
+SkillItem.displayName = "SkillItem";
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
   const [iconsLoaded, setIconsLoaded] = useState(false);
   const { toggleLanguage } = useLanguage();
   const t = useTranslation();
+
   useEffect(() => {
     // Force un re-rendu pour les icônes
     const iconTimer = setTimeout(() => {
@@ -63,28 +117,6 @@ const Skills = () => {
       clearInterval(glowTimer);
     };
   }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
 
   return (
     <div className="skills-container">
@@ -111,24 +143,11 @@ const Skills = () => {
         {mainStack.map((tech, index) => {
           const isGlowing = index === glowingIndex;
           return (
-            <motion.div
+            <SkillItem
               key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
+              tech={tech}
+              isGlowing={isGlowing}
+            />
           );
         })}
       </motion.div>
