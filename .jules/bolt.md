@@ -1,0 +1,3 @@
+## 2024-03-24 - Prevent interval-driven list re-renders
+**Learning:** In animated lists driven by a `setInterval` (like a rotating glow effect on skills), changing the target index state in the parent causes a full re-render of all list items if they are inline. Even with `framer-motion`, inline variants defined inside the component are re-created, triggering unnecessary DOM updates for items that haven't visibly changed.
+**Action:** Extract list items into a `React.memo` component, passing only primitive props (like `isGlowing`), and hoist static animation variants outside the parent. This restricts the re-render strictly to the 2 items changing state per interval (the previous active item and the new active item) rather than the entire list.

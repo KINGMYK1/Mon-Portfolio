@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, memo } from "react";
 import { FaReact, FaGithub, FaHtml5, FaCss3Alt, FaJs, FaPhp, FaNodeJs, FaLaravel, FaJava } from "react-icons/fa";
 import { SiTailwindcss, SiMysql, SiMongodb, SiExpress, SiSpringboot } from "react-icons/si";
 import "./Skills.css";
@@ -41,6 +41,57 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+interface Tech {
+  name: string;
+  iconName: string;
+  color: string;
+}
+
+interface SkillItemProps {
+  tech: Tech;
+  isGlowing: boolean;
+  icon: React.ReactNode;
+}
+
+// ⚡ Bolt Performance Optimization:
+// Prevent interval-driven full re-renders of the entire list.
+// By extracting the list item into a React.memo component and hoisting static variants,
+// only the 2 items whose glowing state changes will re-render, instead of all 14 items.
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+const SkillItem = memo(({ tech, isGlowing, icon }: SkillItemProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {icon}
+        </span>
+        <span className="skill-name">{tech.name}</span>
+      </div>
+    </motion.div>
+  );
+});
+SkillItem.displayName = "SkillItem";
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
@@ -74,18 +125,6 @@ const Skills = () => {
     },
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
-
   return (
     <div className="skills-container">
       <motion.div
@@ -111,24 +150,13 @@ const Skills = () => {
         {mainStack.map((tech, index) => {
           const isGlowing = index === glowingIndex;
           return (
-            <motion.div
+            <SkillItem
               key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
+              tech={tech}
+              isGlowing={isGlowing}
+              // @ts-ignore - Indexing iconComponents with string
+              icon={iconComponents[tech.iconName]}
+            />
           );
         })}
       </motion.div>
