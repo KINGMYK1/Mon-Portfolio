@@ -1,0 +1,3 @@
+## 2024-06-25 - React.memo with Framer Motion Stagger Children
+**Learning:** Extracting child components into `React.memo` inside a Framer Motion `staggerChildren` container does not break the staggering animation, because Framer Motion passes the animation context correctly. However, static variants like `itemVariants` must be hoisted outside the component body so they do not recreate object references on every render, which could break memoization or cause unnecessary calculations.
+**Action:** Always hoist static Framer Motion variants outside functional components when optimizing with `React.memo`.
