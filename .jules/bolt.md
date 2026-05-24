@@ -1,0 +1,3 @@
+## 2024-05-24 - Prevent interval-driven full re-renders in animated lists
+**Learning:** In animated lists where an interval repeatedly updates state (e.g., a glowing effect rotating through items), the entire list and its items will re-render on every tick. This is a common performance bottleneck in React when combining Framer Motion with intervals.
+**Action:** Extract the list items into separate components wrapped in `React.memo()`, pass only primitive flag props (like `isGlowing`), and hoist static configuration objects (like animation variants) outside the parent component to maintain stable references.
