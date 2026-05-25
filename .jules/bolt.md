@@ -1,0 +1,3 @@
+## 2024-05-25 - Prevent Interval-Driven Full Re-renders
+**Learning:** In animated lists with dynamic classes (like a scrolling "glow" effect updated via `setInterval`), placing the interval inside the parent component without memoizing the list items causes the entire list of elements to fully re-render on every tick.
+**Action:** Extract list items into a separate component, wrap them in `React.memo()`, and hoist static animation variant configurations outside the parent component to maintain stable references. This ensures only the specific elements whose `isGlowing` state changes will re-render, vastly improving performance in dynamic lists.
