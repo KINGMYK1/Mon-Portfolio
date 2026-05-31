@@ -1,0 +1,3 @@
+## 2025-02-27 - Preventing interval-driven full re-renders in animated lists
+**Learning:** In the `Skills` component, an interval changes the `glowingIndex` state every 2000ms. Because the list items were rendered inline within the `map` inside the component, this caused a full re-render of all 14 skill items repeatedly, even though only two items (the previous glowing one and the new glowing one) actually needed to update.
+**Action:** Extract list items into separate components wrapped in `React.memo`, passing only primitive boolean flags (like `isGlowing`) or stable props. Hoist any static objects like animation variant configurations outside the parent component to maintain stable references and avoid breaking memoization.
