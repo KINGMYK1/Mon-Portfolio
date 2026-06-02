@@ -1,0 +1,3 @@
+## 2025-06-02 - Extract list items with React.memo() when animating lists via intervals
+**Learning:** In components rendering animated lists driven by high-frequency updates (like `setInterval` updating a single glowing element), the entire parent component re-renders unless list items are extracted into separate components wrapped in `React.memo()`. Also, Framer Motion variant objects must be hoisted outside the component body to prevent reference recreation.
+**Action:** Always extract list items to their own `React.memo` components and hoist animation objects when dealing with interval-driven animations on lists.
