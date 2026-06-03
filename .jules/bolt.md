@@ -1,0 +1,3 @@
+## 2024-06-03 - Prevent Interval-Driven Re-renders in Animated Lists
+**Learning:** In animated lists (like the Skills section using Framer Motion), using `setInterval` to update a state variable in the parent component (e.g., `glowingIndex`) causes a full re-render of the entire list of items on every tick. This is highly inefficient when only one or two items actually change state.
+**Action:** Extract the list item into its own component and wrap it in `React.memo()`. Pass primitive values (like `isGlowing={index === glowingIndex}`) and stable objects as props. Ensure `framer-motion` variants are hoisted outside the component to prevent recreating them on every render. This way, only the items whose props actually change will re-render.
