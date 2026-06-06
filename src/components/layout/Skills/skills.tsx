@@ -41,12 +41,66 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+// Hoisted variants to prevent recreation on each render (Performance Optimization)
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+// TypeScript interfaces for type safety
+interface TechItem {
+  name: string;
+  iconName: string;
+  color: string;
+}
+
+interface SkillCardProps {
+  tech: TechItem;
+  isGlowing: boolean;
+  icon: React.ReactNode;
+}
+
+// Extracted and memoized SkillCard component to prevent full list re-renders
+// Only the card whose isGlowing prop changes will re-render
+const SkillCard = React.memo(({ tech, isGlowing, icon }: SkillCardProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`skill-card ${isGlowing ? 'glowing-card' : ''}`}
+    >
+      {isGlowing && <div className="glow-effect"></div>}
+      <div className="skill-content">
+        <span className="skill-icon">{icon}</span>
+        <span className="skill-name">{tech.name}</span>
+      </div>
+    </motion.div>
+  );
+});
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
   const [iconsLoaded, setIconsLoaded] = useState(false);
   const { toggleLanguage } = useLanguage();
   const t = useTranslation();
+
   useEffect(() => {
     // Force un re-rendu pour les icônes
     const iconTimer = setTimeout(() => {
@@ -64,28 +118,6 @@ const Skills = () => {
     };
   }, []);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
-
   return (
     <div className="skills-container">
       <motion.div
@@ -94,43 +126,27 @@ const Skills = () => {
         transition={{ duration: 0.5 }}
         className="skills-header"
       >
-        <h2 className="text-2xl md:text-3xl font-bold mb-4  bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent inline-block">
-        {t("about.skills")}
-         
+        <h2 className="text-2xl md:text-3xl font-bold mb-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent inline-block">
+          {t("about.skills")}
         </h2>
         <div className="w-20 h-1 bg-indigo-600 mx-auto rounded-full mb-4"></div>
       </motion.div>
 
       <motion.div
-        className="skills-grid "
+        className="skills-grid"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
         key={iconsLoaded ? 'loaded' : 'loading'}
       >
-        {mainStack.map((tech, index) => {
-          const isGlowing = index === glowingIndex;
-          return (
-            <motion.div
-              key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
-          );
-        })}
+        {mainStack.map((tech, index) => (
+          <SkillCard
+            key={tech.name}
+            tech={tech}
+            isGlowing={index === glowingIndex}
+            icon={iconComponents[tech.iconName]}
+          />
+        ))}
       </motion.div>
     </div>
   );
