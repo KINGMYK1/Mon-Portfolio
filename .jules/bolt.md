@@ -1,0 +1,3 @@
+## 2024-05-24 - Prevent interval-driven full re-renders in animated lists
+**Learning:** Using `setInterval` inside a React component to update an index (like a glowing effect on a list item) causes the entire list to re-render on every tick. This is inefficient for large animated lists.
+**Action:** Extract the individual list item into a separate component wrapped in `React.memo` and pass down primitive props (like `isGlowing`). Ensure animation variants passed as props are hoisted outside the parent component or wrapped in `useMemo()` to maintain stable references, preventing unnecessary re-renders of non-glowing items.
