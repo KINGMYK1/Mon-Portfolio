@@ -41,6 +41,58 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+interface SkillCardProps {
+  name: string;
+  iconName: keyof typeof iconComponents;
+  isGlowing: boolean;
+}
+
+const SkillCard = React.memo(({ name, iconName, isGlowing }: SkillCardProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {iconComponents[iconName]}
+        </span>
+        <span className="skill-name">{name}</span>
+      </div>
+    </motion.div>
+  );
+});
+
+SkillCard.displayName = "SkillCard";
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
@@ -64,30 +116,9 @@ const Skills = () => {
     };
   }, []);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
-
   return (
     <div className="skills-container">
+      {/* Optimization: ⚡ Bolt - Added React.memo and extracted SkillCard component to prevent unnecessary re-renders of all skill cards when the glow interval ticks. */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -111,24 +142,12 @@ const Skills = () => {
         {mainStack.map((tech, index) => {
           const isGlowing = index === glowingIndex;
           return (
-            <motion.div
+            <SkillCard
               key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
+              name={tech.name}
+              iconName={tech.iconName as keyof typeof iconComponents}
+              isGlowing={isGlowing}
+            />
           );
         })}
       </motion.div>
