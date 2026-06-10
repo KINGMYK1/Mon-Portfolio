@@ -41,6 +41,65 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+// ⚡ Bolt Performance Optimization:
+// SkillCard is extracted and memoized to prevent the entire skills grid from re-rendering
+// every time the `glowingIndex` interval updates (every 2s).
+// Only the items whose `isGlowing` prop actually changes will re-render.
+interface SkillCardProps {
+  tech: {
+    name: string;
+    iconName: string;
+    color?: string;
+  };
+  isGlowing: boolean;
+  itemVariants: any;
+  iconComponent: React.ReactNode;
+}
+
+const SkillCard = React.memo(({ tech, isGlowing, itemVariants, iconComponent }: SkillCardProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {iconComponent}
+        </span>
+        <span className="skill-name">{tech.name}</span>
+      </div>
+    </motion.div>
+  );
+});
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
@@ -63,28 +122,6 @@ const Skills = () => {
       clearInterval(glowTimer);
     };
   }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
 
   return (
     <div className="skills-container">
@@ -111,24 +148,13 @@ const Skills = () => {
         {mainStack.map((tech, index) => {
           const isGlowing = index === glowingIndex;
           return (
-            <motion.div
+            <SkillCard
               key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
+              tech={tech}
+              isGlowing={isGlowing}
+              itemVariants={itemVariants}
+              iconComponent={iconComponents[tech.iconName]}
+            />
           );
         })}
       </motion.div>
