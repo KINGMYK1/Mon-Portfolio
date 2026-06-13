@@ -1,0 +1,3 @@
+## 2024-06-13 - [Interval-Driven Full Re-renders with Framer Motion]
+**Learning:** Found a pattern in `src/components/layout/Skills/skills.tsx` where an interval updating a local state `glowingIndex` caused the entire list of Framer Motion animated components to re-render, despite only one card needing an update. This is particularly expensive with Framer Motion variants.
+**Action:** Extract list items into standalone components, wrap them in `React.memo()`, and pass only necessary primitive props (like `isGlowing`). Ensure animation variants (e.g. `itemVariants`) are hoisted outside the parent component so their references don't change on every tick, breaking memoization.
