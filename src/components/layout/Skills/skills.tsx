@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import React, { useState, useEffect } from "react";
+import { motion, Variants } from "framer-motion";
+import React, { useState, useEffect, useMemo } from "react";
 import { FaReact, FaGithub, FaHtml5, FaCss3Alt, FaJs, FaPhp, FaNodeJs, FaLaravel, FaJava } from "react-icons/fa";
 import { SiTailwindcss, SiMysql, SiMongodb, SiExpress, SiSpringboot } from "react-icons/si";
 import "./Skills.css";
@@ -41,6 +41,48 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+const ITEM_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+interface SkillItemProps {
+  tech: { name: string; iconName: string; color: string };
+  isGlowing: boolean;
+  itemVariants: Variants;
+}
+
+const SkillItem = React.memo(({ tech, isGlowing, itemVariants }: SkillItemProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {iconComponents[tech.iconName as keyof typeof iconComponents]}
+        </span>
+        <span className="skill-name">{tech.name}</span>
+      </div>
+    </motion.div>
+  );
+});
+
+SkillItem.displayName = 'SkillItem';
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
@@ -64,7 +106,7 @@ const Skills = () => {
     };
   }, []);
 
-  const containerVariants = {
+  const containerVariants = useMemo(() => ({
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -72,19 +114,10 @@ const Skills = () => {
         staggerChildren: 0.1,
       },
     },
-  };
+  }), []);
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
+  // Use useMemo to provide stable reference to variants to maintain memoization of SkillItem
+  const itemVariants = useMemo(() => ITEM_VARIANTS, []);
 
   return (
     <div className="skills-container">
@@ -108,29 +141,14 @@ const Skills = () => {
         animate="visible"
         key={iconsLoaded ? 'loaded' : 'loading'}
       >
-        {mainStack.map((tech, index) => {
-          const isGlowing = index === glowingIndex;
-          return (
-            <motion.div
-              key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
-          );
-        })}
+        {mainStack.map((tech, index) => (
+          <SkillItem
+            key={tech.name}
+            tech={tech}
+            isGlowing={index === glowingIndex}
+            itemVariants={itemVariants}
+          />
+        ))}
       </motion.div>
     </div>
   );

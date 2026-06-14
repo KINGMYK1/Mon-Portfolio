@@ -1,0 +1,3 @@
+## 2025-02-28 - Prevent interval-driven full re-renders in animated lists
+**Learning:** In animated lists using Framer Motion with an interval-driven state (like a glowing index), putting the animated items directly in the component's render method causes all items to re-render when the interval ticks, even if only one item changes state. Furthermore, passing a new `variants` object on every render breaks memoization.
+**Action:** Extract list items into separate components wrapped in `React.memo` (passing only primitive flag props like `isGlowing`). Ensure animation variant objects passed as props are wrapped in `useMemo()` or hoisted outside the component to maintain stable references and avoid breaking memoization.
