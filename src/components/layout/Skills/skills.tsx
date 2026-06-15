@@ -41,12 +41,68 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+// ⚡ Bolt: Hoisted static animation variants outside component to maintain stable references
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+// ⚡ Bolt: Extracted list items into a memoized component to prevent full list re-renders
+interface SkillItemProps {
+  name: string;
+  iconName: keyof typeof iconComponents;
+  isGlowing: boolean;
+}
+
+const SkillItem = React.memo(({ name, iconName, isGlowing }: SkillItemProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {iconComponents[iconName]}
+        </span>
+        <span className="skill-name">{name}</span>
+      </div>
+    </motion.div>
+  );
+});
+
+// Explicitly set displayName for React DevTools
+SkillItem.displayName = 'SkillItem';
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
   const [iconsLoaded, setIconsLoaded] = useState(false);
   const { toggleLanguage } = useLanguage();
   const t = useTranslation();
+
   useEffect(() => {
     // Force un re-rendu pour les icônes
     const iconTimer = setTimeout(() => {
@@ -63,28 +119,6 @@ const Skills = () => {
       clearInterval(glowTimer);
     };
   }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
 
   return (
     <div className="skills-container">
@@ -108,29 +142,15 @@ const Skills = () => {
         animate="visible"
         key={iconsLoaded ? 'loaded' : 'loading'}
       >
-        {mainStack.map((tech, index) => {
-          const isGlowing = index === glowingIndex;
-          return (
-            <motion.div
-              key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
-          );
-        })}
+        {/* ⚡ Bolt: Using memoized component to reduce re-renders by (N-2) on every glow interval */}
+        {mainStack.map((tech, index) => (
+          <SkillItem
+            key={tech.name}
+            name={tech.name}
+            iconName={tech.iconName as keyof typeof iconComponents}
+            isGlowing={index === glowingIndex}
+          />
+        ))}
       </motion.div>
     </div>
   );

@@ -1,0 +1,3 @@
+## 2023-10-24 - Prevent interval-driven full re-renders in animated lists
+**Learning:** In animated lists where an interval drives an animation (like a glowing effect stepping through items), rendering the list items directly in the parent component's body causes the entire list to re-render on every interval tick. Furthermore, if static configuration like Framer Motion `variants` are defined inside the parent, it causes re-creation on every render.
+**Action:** Extract list items into a separate component wrapped in `React.memo` (passing only primitive flag props, e.g., `isGlowing`) to prevent excessive re-renders. Also, always hoist static configuration like animation variants outside the parent component's body.
