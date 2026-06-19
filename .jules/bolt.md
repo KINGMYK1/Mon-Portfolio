@@ -1,0 +1,3 @@
+## 2024-06-20 - Interval-Driven Re-renders in Animated Grids
+**Learning:** In `src/components/layout/Skills/skills.tsx`, an interval was driving a state update (`glowingIndex`) every 2 seconds. Because the static list data (`mainStack`) was mapped over directly within the parent component, this state update caused a full re-render of every single skill item in the grid, leading to massive unnecessary DOM churn.
+**Action:** Always extract items inside animated lists into separate components wrapped in `React.memo` (passing only primitive flag props like `isGlowing`) and hoist static animation variant configurations (like `itemVariants`) outside the parent component to maintain stable references.
