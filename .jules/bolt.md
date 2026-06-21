@@ -1,0 +1,3 @@
+## 2024-06-21 - [Prevent interval-driven full re-renders in animated lists]
+**Learning:** Defining static config objects (like Framer Motion variants `containerVariants`, `itemVariants`) inside a React component body alongside an interval state update (`setInterval`) forces deep recreation and re-renders of the entire child tree on every interval tick. This is especially severe in lists where only one element changes state.
+**Action:** Extract list items into their own components wrapped in `React.memo` (passing only primitive flag props, like `isGlowing`), and always hoist static configuration objects outside the parent component to maintain stable references.
