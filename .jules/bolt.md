@@ -1,0 +1,3 @@
+## 2024-06-23 - Prevent full animated list re-renders with React.memo
+**Learning:** Interval-driven state changes (like a looping "glow" effect index) in a parent component cause full re-renders of all child elements. When children are Framer Motion components with inline variant configurations, this can lead to severe performance degradation.
+**Action:** Extract list items into separate components wrapped in `React.memo`, passing only primitive flag props (like `isGlowing`). Ensure static Framer Motion variant objects are hoisted outside the component body to maintain stable references and avoid breaking memoization.
