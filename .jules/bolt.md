@@ -1,0 +1,3 @@
+## 2024-10-24 - Interval-Driven Re-Renders in Framer Motion List (Skills)
+**Learning:** Found a specific codebase pattern where `setInterval` in a `useEffect` was driving rapid state changes (`glowingIndex`) inside a parent component that rendered a list of `<motion.div>` elements. This caused the entire list (and all its children) to re-render fully on every interval tick, bypassing any inherent optimizations in React.
+**Action:** When adding periodic or frequent state updates to animated lists, always extract the individual list items into separate components wrapped in `React.memo` (passing only primitive flag props) and hoist static configuration (like animation variants) outside the parent component to preserve stable object references.
