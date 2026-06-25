@@ -1,0 +1,3 @@
+## 2024-06-25 - Interval-Driven Animations Break Memoization
+**Learning:** In React animated components with interval-driven state (like a glowing effect loop in Skills), mapping directly over items causes the entire list to re-render every interval. Additionally, animation variants like `containerVariants` and `itemVariants` must be hoisted outside the component body or they will break the `React.memo` reference equality on every render, causing full unmounts/remounts.
+**Action:** Extract the list item into a separate `React.memo` component that accepts only primitive props (e.g., `isGlowing` boolean). Always hoist Framer Motion variants outside the parent component as static constants.
