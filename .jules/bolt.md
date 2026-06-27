@@ -1,0 +1,3 @@
+## 2025-06-27 - [Performance] Prevent interval-driven full re-renders in animated lists
+**Learning:** In React components using `setInterval` to drive animations across a list (like a cascading glow effect), keeping the mapped list items inline causes the entire list to re-render on every tick.
+**Action:** Extract list items into separate components wrapped in `React.memo`, passing only primitive flag props (e.g., `isGlowing={index === currentIndex}`). Also, remember to hoist static Framer Motion variant configurations outside the parent component body to maintain stable references and prevent them from breaking the memoization.
