@@ -41,6 +41,56 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+interface SkillCardProps {
+  name: string;
+  iconName: keyof typeof iconComponents;
+  isGlowing: boolean;
+}
+
+const SkillCard = React.memo(({ name, iconName, isGlowing }: SkillCardProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {iconComponents[iconName]}
+        </span>
+        <span className="skill-name">{name}</span>
+      </div>
+    </motion.div>
+  );
+});
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
@@ -64,28 +114,6 @@ const Skills = () => {
     };
   }, []);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
-
   return (
     <div className="skills-container">
       <motion.div
@@ -108,32 +136,22 @@ const Skills = () => {
         animate="visible"
         key={iconsLoaded ? 'loaded' : 'loading'}
       >
-        {mainStack.map((tech, index) => {
-          const isGlowing = index === glowingIndex;
-          return (
-            <motion.div
-              key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
-          );
-        })}
+        {mainStack.map((tech, index) => (
+          <SkillCard
+            key={tech.name}
+            name={tech.name}
+            iconName={tech.iconName as keyof typeof iconComponents}
+            isGlowing={index === glowingIndex}
+          />
+        ))}
       </motion.div>
     </div>
   );
 };
 
+// ⚡ Bolt: Performance optimization
+// - What: Extracted `SkillCard` and wrapped it with `React.memo()`. Hoisted static variants outside the component body.
+// - Why: The `Skills` component uses a `setInterval` that triggers a state update (`glowingIndex`) every 2 seconds. Previously, this caused the entire grid of skill cards to re-render. Hoisting variants prevents unnecessary object recreation.
+// - Impact: Reduces full-grid re-renders on every tick. Now, only the 2 specific cards whose `isGlowing` prop changes will re-render, significantly reducing DOM reconciliation overhead.
+// - Measurement: React DevTools Profiler will show reduced render times for the `Skills` component during the idle animation cycle.
 export default Skills;
