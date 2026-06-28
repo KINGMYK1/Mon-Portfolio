@@ -1,0 +1,3 @@
+## 2025-06-28 - Extracted component to prevent full React re-renders on glow intervals
+**Learning:** In Animated React components using Framer Motion alongside intervals for UI effects (like a glowing index updating every 2s), having the list elements declared directly inside the main component mapping function forces unmounting and full re-renders of all child items repeatedly. This happens regardless of the animation variant references.
+**Action:** Extract list items into standalone memoized components (`React.memo`) passing primitive props, and hoist `itemVariants` and `containerVariants` to a module scope static constant, ensuring Framer Motion uses stable references and React only diffs the altered node.

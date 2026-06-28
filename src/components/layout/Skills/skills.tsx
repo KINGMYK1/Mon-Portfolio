@@ -5,6 +5,18 @@ import { SiTailwindcss, SiMysql, SiMongodb, SiExpress, SiSpringboot } from "reac
 import "./Skills.css";
 import { useLanguage } from '../../../contexts/LanguageContext';
 import useTranslation from '../../../hooks/useTranslation';
+
+interface Tech {
+  name: string;
+  iconName: keyof typeof iconComponents;
+  color: string;
+}
+
+interface SkillCardProps {
+  tech: Tech;
+  isGlowing: boolean;
+}
+
 // Définition des icônes avec leurs couleurs directement appliquées
 const iconComponents = {
   React: <FaReact size={32} style={{ color: "#61DAFB" }} />,
@@ -24,7 +36,7 @@ const iconComponents = {
 };
 
 // Données des compétences
-const mainStack = [
+const mainStack: Tech[] = [
   { name: "React", iconName: "React", color: "text-blue-500" },
   { name: "HTML", iconName: "HTML", color: "text-orange-500" },
   { name: "CSS", iconName: "CSS", color: "text-blue-400" },
@@ -41,12 +53,60 @@ const mainStack = [
   { name: "Github", iconName: "Github", color: "text-gray-500" }
 ];
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+// Memoized SkillCard to prevent unnecessary re-renders when glowingIndex changes
+const SkillCard = React.memo(({ tech, isGlowing }: SkillCardProps) => {
+  return (
+    <motion.div
+      variants={itemVariants}
+      className={`
+        skill-card
+        ${isGlowing ? 'glowing-card' : ''}
+      `}
+    >
+      {isGlowing && (
+        <div className="glow-effect"></div>
+      )}
+      <div className="skill-content">
+        <span className="skill-icon">
+          {iconComponents[tech.iconName]}
+        </span>
+        <span className="skill-name">{tech.name}</span>
+      </div>
+    </motion.div>
+  );
+});
+
+SkillCard.displayName = "SkillCard";
+
 const Skills = () => {
   const GLOW_INTERVAL = 2000; // Intervalle de brillance en millisecondes
   const [glowingIndex, setGlowingIndex] = useState(0);
   const [iconsLoaded, setIconsLoaded] = useState(false);
   const { toggleLanguage } = useLanguage();
   const t = useTranslation();
+
   useEffect(() => {
     // Force un re-rendu pour les icônes
     const iconTimer = setTimeout(() => {
@@ -63,28 +123,6 @@ const Skills = () => {
       clearInterval(glowTimer);
     };
   }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  };
 
   return (
     <div className="skills-container">
@@ -108,29 +146,13 @@ const Skills = () => {
         animate="visible"
         key={iconsLoaded ? 'loaded' : 'loading'}
       >
-        {mainStack.map((tech, index) => {
-          const isGlowing = index === glowingIndex;
-          return (
-            <motion.div
-              key={tech.name}
-              variants={itemVariants}
-              className={`
-                skill-card
-                ${isGlowing ? 'glowing-card' : ''}
-              `}
-            >
-              {isGlowing && (
-                <div className="glow-effect"></div>
-              )}
-              <div className="skill-content">
-                <span className="skill-icon">
-                  {iconComponents[tech.iconName]}
-                </span>
-                <span className="skill-name">{tech.name}</span>
-              </div>
-            </motion.div>
-          );
-        })}
+        {mainStack.map((tech, index) => (
+          <SkillCard
+            key={tech.name}
+            tech={tech}
+            isGlowing={index === glowingIndex}
+          />
+        ))}
       </motion.div>
     </div>
   );
