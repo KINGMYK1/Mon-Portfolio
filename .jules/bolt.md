@@ -1,0 +1,3 @@
+## 2024-06-30 - Prevent interval-driven full re-renders in animated lists
+**Learning:** In React, when a component has an interval-driven state update (like a glowing effect cycling through a list), it triggers a full re-render of the component and all its children. If the list items contain animations (like Framer Motion) and their configurations (variants) are defined inside the parent, they get recreated on every render, causing severe performance issues.
+**Action:** Extract list items into separate components wrapped in `React.memo` (passing only primitive flag props, like `isGlowing`) and hoist static animation variant configurations outside the parent component to maintain stable references.
