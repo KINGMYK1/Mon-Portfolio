@@ -1,13 +1,10 @@
+import PropTypes from 'prop-types';
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import useTranslation from '../../hooks/useTranslation';
 // Ajoutez ces imports pour les nouvelles icônes
-const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 import { SiLeetcode } from 'react-icons/si';
 import OptimizedImage from '../../components/ui/OptimizedImage/OptimizedImage';
-import useTheme from '../../hooks/useTheme';
 import { sendEmail } from '../../services/emailService';
 import './Contact.css';
 import { 
@@ -18,14 +15,76 @@ import {
   FaInstagram, 
   FaTelegram, 
   FaDiscord ,
-  FaTwitter,
-  FaRss 
   // FaLinkedin, FaGithub, FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, 
 } from 'react-icons/fa';
+
+// ⚡ Bolt: Extracted to a separate React.memo component to prevent re-rendering all
+// social links when the active icon or tapped state changes.
+const SocialOrbitItem = React.memo(({
+  link,
+  index,
+  total,
+  isActive,
+  isTapped,
+  isMobile,
+  onOrbitItemClick,
+  setActiveIcon,
+  setIsOrbitPaused
+}) => {
+  return (
+    <a
+      href={link.href}
+      target={link.id !== 'email' && link.id !== 'whatsapp' ? "_blank" : undefined}
+      rel="noopener noreferrer"
+      className={`orbit-item ${isActive ? 'active' : ''} ${isTapped ? 'tapped' : ''}`}
+      style={{
+        '--index': index,
+        '--total': total
+      }}
+      onClick={(e) => onOrbitItemClick(e, link)}
+      onMouseEnter={() => {
+        if (!isMobile) {
+          setActiveIcon(link.id);
+          setIsOrbitPaused(true);
+        }
+      }}
+      onMouseLeave={() => {
+        if (!isMobile) {
+          setActiveIcon(null);
+        }
+      }}
+    >
+      <div className="orbit-icon">
+        {link.icon}
+      </div>
+      <span className="orbit-tooltip">{link.label}</span>
+    </a>
+  );
+});
+
+SocialOrbitItem.displayName = "SocialOrbitItem";
+SocialOrbitItem.propTypes = {
+  link: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    href: PropTypes.string,
+    icon: PropTypes.node.isRequired,
+    label: PropTypes.string.isRequired,
+  }).isRequired,
+  index: PropTypes.number.isRequired,
+  total: PropTypes.number.isRequired,
+  isActive: PropTypes.bool.isRequired,
+  isTapped: PropTypes.bool.isRequired,
+  isMobile: PropTypes.bool.isRequired,
+  onOrbitItemClick: PropTypes.func.isRequired,
+  setActiveIcon: PropTypes.func.isRequired,
+  setIsOrbitPaused: PropTypes.func.isRequired,
+};
+
+
 const Contact = () => {
+
   const t = useTranslation();
-  const { theme } = useTheme();
-  const formRef = useRef(null);
+    const formRef = useRef(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -488,35 +547,19 @@ const additionalLinks = [
     {/* Éléments en orbite */}
     <div className="orbit-items-container ">
     {socialLinks.map((link, index) => (
-  <a
-    key={link.id}
-    href={link.href}
-    target={link.id !== 'email' && link.id !== 'phone' ? "_blank" : undefined}
-    rel="noopener noreferrer"
-    className={`orbit-item ${activeIcon === link.id ? 'active' : ''} ${tappedItem === link.id ? 'tapped' : ''}`}
-    style={{
-      '--index': index,
-      '--total': 5
-    }}
-    onClick={(e) => handleOrbitItemClick(e, link)}
-    onMouseEnter={() => {
-      if (!isMobile) {
-        setActiveIcon(link.id);
-        setIsOrbitPaused(true);
-      }
-    }}
-    onMouseLeave={() => {
-      if (!isMobile) {
-        setActiveIcon(null);
-      }
-    }}
-  >
-    <div className="orbit-icon">
-      {link.icon}
-    </div>
-    <span className="orbit-tooltip">{link.label}</span>
-  </a>
-))}
+      <SocialOrbitItem
+        key={link.id}
+        link={link}
+        index={index}
+        total={5}
+        isActive={activeIcon === link.id}
+        isTapped={tappedItem === link.id}
+        isMobile={isMobile}
+        onOrbitItemClick={handleOrbitItemClick}
+        setActiveIcon={setActiveIcon}
+        setIsOrbitPaused={setIsOrbitPaused}
+      />
+    ))}
     </div>
     
     {/* Info badge sous l'orbite */}
