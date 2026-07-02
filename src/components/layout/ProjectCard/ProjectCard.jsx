@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 // ProjectCard.jsx
 import React, { useState } from "react";
 import { motion } from "framer-motion";
@@ -88,4 +89,15 @@ const ProjectCard = ({ project }) => {
   );
 };
 
+
+ProjectCard.propTypes = {
+  project: PropTypes.shape({
+    image: PropTypes.string,
+    titleKey: PropTypes.string.isRequired,
+    technologies: PropTypes.arrayOf(PropTypes.string).isRequired,
+    descriptionKey: PropTypes.string.isRequired,
+    link: PropTypes.string,
+    detailsPage: PropTypes.string,
+  }).isRequired,
+};
 export default ProjectCard;
