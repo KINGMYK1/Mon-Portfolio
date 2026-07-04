@@ -1,0 +1,3 @@
+## 2026-07-04 - React.memo Optimization in Animated Lists
+**Learning:** When using Framer Motion variants and `React.memo` for list items, simply wrapping the item component in `React.memo` is insufficient if the variants are defined within the parent component's body. The variants object is re-created on every render, causing the memoized component to fail its props comparison and re-render anyway.
+**Action:** Always hoist static configuration objects like `containerVariants` and `itemVariants` outside the component definition to ensure stable references and allow `React.memo` to work effectively.
