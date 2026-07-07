@@ -1,0 +1,3 @@
+## 2026-07-07 - Prevent Unnecessary List Renders with React.memo
+**Learning:** In React apps utilizing `framer-motion` to animate list items recursively with `setInterval` (like the glow effect on the Skills grid), defining animation objects (`containerVariants`, `itemVariants`) inside the render cycle of the component forces reference re-creation, defeating structural optimizations.
+**Action:** Extract list items to child components wrapped in `React.memo` and hoist static configuration (e.g., framer-motion variants) outside the parent component's scope to ensure stable references and stop continuous whole-list re-renders.
